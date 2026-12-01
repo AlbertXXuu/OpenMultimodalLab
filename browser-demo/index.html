@@ -1,0 +1,82 @@
+<!doctype html>
+<html class="ax-glass-system" lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenMultimodalLab Workbench · AlvenX</title>
+  <link rel="icon" href="../../shared/alvenx-monogram.svg">
+  <link rel="stylesheet" href="../../shared/fonts.css">
+  <link rel="stylesheet" href="../../shared/alvenx-native.css">
+  <link rel="stylesheet" href="workbench.css">
+  <script type="module" src="../../shared/alvenx-native.mjs"></script>
+  <script type="module" src="workbench.js"></script>
+</head>
+<body class="ax-canvas">
+  <a class="skip" href="#main" data-label="skip">Skip to content</a>
+  <header class="ax-product-header ax-glass-chrome" data-ax-header-optics>
+    <button type="button" data-alvenx-home aria-label="AlvenX, back to top">
+      <img class="ax-product-header__wordmark" src="../../shared/alvenx-wordmark.svg" alt="AlvenX" width="160" height="49">
+    </button>
+    <nav aria-label="OpenMultimodalLab">
+      <a class="ax-glass-nav-item" href="../" id="reports"><span class="ax-glass-nav-label" data-label="reports">Reports</span></a>
+      <a class="ax-glass-nav-item" href="?lang=zh-CN" id="language" lang="zh-CN" hreflang="zh-CN" aria-label="简体中文"><span class="ax-glass-nav-label">中文</span></a>
+    </nav>
+  </header>
+  <main id="main">
+    <h1>OpenMultimodalLab</h1>
+    <p class="intro" data-label="intro">Run a sample or your own image through SmolVLM2 500M in this browser.</p>
+    <div class="workspace">
+      <section class="ax-cubic-surface ax-cubic-fields" aria-labelledby="configure">
+        <h2 id="configure" data-label="input">Input</h2>
+        <label for="sample" data-label="sample">Sample task</label>
+        <select id="sample"></select>
+        <div class="preview">
+          <img id="preview" alt="" aria-describedby="media-desc" width="512" height="320">
+          <span class="sr-only" id="media-desc" data-label="preview">Image supplied to the model.</span>
+        </div>
+        <label class="file-label" for="upload" data-label="upload">Use your own image</label>
+        <input id="upload" type="file" accept="image/png,image/jpeg,image/webp">
+        <p id="file-error" class="message" role="alert"></p>
+        <label for="prompt" data-label="prompt">Prompt</label>
+        <textarea id="prompt" maxlength="1800" rows="3"></textarea>
+        <details>
+          <summary data-label="controls">Generation controls</summary>
+          <label for="tokens" data-label="tokens">Maximum new tokens</label>
+          <div class="range">
+            <input id="tokens" type="range" min="16" max="192" step="16" value="64">
+            <output id="token-value" for="tokens">64</output>
+          </div>
+        </details>
+        <p class="note" id="model-note" data-label="download">The first run downloads about 488 MiB of model weights. The model runs on your device. Your image and prompt stay in the browser.</p>
+        <div class="actions">
+          <button class="ax-glass-action" id="run" type="button" aria-describedby="model-note" data-label="run">Run in browser</button>
+          <button class="ax-glass-action" id="cancel" type="button" disabled data-label="cancel">Cancel</button>
+        </div>
+      </section>
+      <section class="ax-cubic-surface ax-cubic-fields" aria-labelledby="result">
+        <h2 id="result" data-label="result">Model response</h2>
+        <p id="status" role="status" aria-live="polite" data-label="ready">Ready</p>
+        <progress id="progress" aria-labelledby="status" hidden></progress>
+        <pre id="output" tabindex="0" aria-labelledby="result"></pre>
+        <dl id="timing" hidden>
+          <div><dt data-label="elapsed">Generation time</dt><dd id="elapsed">—</dd></div>
+          <div><dt data-label="first">First token</dt><dd id="first">—</dd></div>
+        </dl>
+        <h2 id="check-title" data-label="check">Check a sample answer</h2>
+        <p class="note" data-label="check-note">Use the published sample prompt and enter an answer. The project’s deterministic scorer runs without downloading a model.</p>
+        <form id="scoring">
+          <label class="sr-only" for="answer" data-label="answer">Sample answer</label>
+          <input id="answer" maxlength="1800" autocomplete="off">
+          <button class="ax-glass-action" id="score" data-label="score">Score answer</button>
+        </form>
+        <p id="scored" role="status"></p>
+      </section>
+    </div>
+    <footer>
+      <a class="ax-glass-nav-item" href="https://github.com/AlbertXXuu/OpenMultimodalLab/tree/codex/glass-controls-20261201" data-label="local">Run the full Studio locally</a>
+      <a class="ax-glass-nav-item" href="https://github.com/AlbertXXuu/OpenMultimodalLab/tree/codex/browser-workbench-20261201/browser-demo" data-label="source">Browser workbench source</a>
+    </footer>
+    <noscript>Enable JavaScript to use this browser workbench.</noscript>
+  </main>
+</body>
+</html>
