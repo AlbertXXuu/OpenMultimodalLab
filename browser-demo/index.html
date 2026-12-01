@@ -37,7 +37,11 @@
           <span class="sr-only" id="media-desc" data-label="preview">Image supplied to the model.</span>
         </div>
         <label class="file-label" for="upload" data-label="upload">Use your own image</label>
-        <input id="upload" type="file" accept="image/png,image/jpeg,image/webp">
+        <div class="file-picker">
+          <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="file-error">
+          <span class="file-picker__button ax-glass-action" data-label="choose-image" aria-hidden="true">Choose image</span>
+          <span class="file-picker__name" id="file-name" aria-hidden="true">No image selected</span>
+        </div>
         <p id="file-error" class="message" role="alert"></p>
         <label for="prompt" data-label="prompt">Prompt</label>
         <div class="ax-cubic-surface workbench-field workbench-field--prompt">

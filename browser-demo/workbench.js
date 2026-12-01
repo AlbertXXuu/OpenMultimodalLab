@@ -7,6 +7,7 @@ const phrase = (english, translation) => chinese ? translation : english;
 const translations = {
   skip: "跳到内容", reports: "报告", intro: "在浏览器中用 SmolVLM2 500M 分析示例或你自己的图片。",
   input: "输入", sample: "示例任务", preview: "提供给模型的图片。", upload: "使用自己的图片",
+  "choose-image": "选择图片",
   prompt: "提示词", controls: "生成参数", tokens: "最多生成词元",
   download: "首次运行约需下载 488 MiB 模型权重。模型在此设备上运行，图片和提示词保留在浏览器中。",
   run: "在浏览器中运行", cancel: "取消", result: "模型回答", ready: "就绪",
@@ -54,8 +55,15 @@ function replaceObjectURL(blob) {
   objectURL = blob ? URL.createObjectURL(blob) : undefined;
 }
 
+function showFileName() {
+  const name = $("file-name");
+  name.textContent = uploaded?.name ?? phrase("No image selected", "未选择图片");
+  name.title = uploaded?.name ?? "";
+}
+
 function showSample() {
   uploaded = undefined;
+  showFileName();
   replaceObjectURL();
   $("upload").value = "";
   $("file-error").textContent = "";
@@ -180,6 +188,7 @@ $("upload").addEventListener("change", async () => {
   }
   if ($("upload").files[0] !== file) return;
   uploaded = file;
+  showFileName();
   replaceObjectURL(file);
   $("preview").src = objectURL;
   $("preview").alt = file.name;
