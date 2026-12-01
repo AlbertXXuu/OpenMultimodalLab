@@ -25,6 +25,17 @@ final Windows Python 3.11 candidate environment on 2026-08-10. It is an
 engineering inventory, not legal advice. The project does not vendor these
 packages or model weights.
 
+## MiSans interface font
+
+The Studio includes the original official MiSans 400/500/600/700 WOFF2 Unicode-range
+subsets and original official full-font fallback faces for Chinese text. The files,
+portable stylesheet, upstream URLs, per-file SHA-256
+and retrieval metadata are retained in `src/openmultimodal_lab/assets/fonts/misans/`.
+The original `MiSans-License-Agreement.pdf` and `NOTICE.txt` in that directory govern
+the font software separately from this project's Apache-2.0 source license. Fonts are
+self-hosted and included in the source distribution and wheel; their binary bytes,
+Unicode ranges and weights are unchanged. Instrument Sans remains first for Latin text.
+
 ## Optional Python runtime
 
 The post-v1.0 OpenMultimodalLab interface extra uses Gradio as a separately installed UI

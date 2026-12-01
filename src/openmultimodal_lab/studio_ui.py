@@ -5,8 +5,8 @@ Gradio is imported lazily so the benchmark core keeps its zero-dependency instal
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from .studio import (
     BACKEND_LABELS,
@@ -32,10 +32,12 @@ from .studio_assets import (
     EMPTY_REPORT_HTML,
     EMPTY_STATUS_HTML,
     IMAGE_UPLOAD_GUIDANCE_HTML,
+    MISANS_PATH,
     OVERVIEW_HTML,
     REPORT_INTRO_HTML,
-    STUDIO_CSS,
+    STUDIO_CONTOUR_HEAD,
     STUDIO_NAV_JS,
+    STUDIO_SCOPED_CSS,
     VIDEO_UPLOAD_GUIDANCE_HTML,
     WORKSPACE_GUIDE_HTML,
     WORKSPACE_INPUT_HEADER_HTML,
@@ -46,7 +48,6 @@ from .studio_assets import (
     render_success_status,
     render_video_upload_info,
 )
-
 
 LOOPBACK_HOSTS = frozenset({"127.0.0.1", "localhost", "::1"})
 DEFAULT_PROMPT = "Describe the important visual content and any motion."
@@ -185,7 +186,9 @@ def build_app(runtime: StudioRuntime | None = None) -> Any:
                     with gr.Column(
                         scale=6,
                         min_width=360,
-                        elem_classes=["workspace-panel", "workspace-input"],
+                        elem_classes=[
+                            "workspace-panel", "workspace-input", "ax-cubic-surface", "ax-cubic-fields"
+                        ],
                     ):
                         gr.HTML(WORKSPACE_INPUT_HEADER_HTML)
                         with gr.Tabs(selected="image-input", elem_id="media-tabs"):
@@ -235,7 +238,7 @@ def build_app(runtime: StudioRuntime | None = None) -> Any:
                         with gr.Accordion(
                             "Generation controls",
                             open=False,
-                            elem_classes="generation-controls",
+                            elem_classes=["generation-controls", "ax-cubic-surface"],
                         ):
                             max_tokens = gr.Slider(
                                 minimum=PLAYGROUND_UI_MIN_NEW_TOKENS,
@@ -249,6 +252,7 @@ def build_app(runtime: StudioRuntime | None = None) -> Any:
                                     "finish faster but may truncate; 512 is "
                                     "recommended."
                                 ),
+                                elem_classes=["studio-range", "ax-cubic-surface"],
                             )
                             timeout = gr.Slider(
                                 minimum=PLAYGROUND_UI_MIN_TIMEOUT_SECONDS,
@@ -261,20 +265,27 @@ def build_app(runtime: StudioRuntime | None = None) -> Any:
                                     "Includes first model load. Increase this "
                                     "if a cold run times out."
                                 ),
+                                elem_classes=["studio-range", "ax-cubic-surface"],
                             )
                         with gr.Row(elem_classes="workspace-actions"):
                             run_button = gr.Button(
                                 "Run locally",
                                 variant="primary",
                                 elem_id="studio-run-button",
+                                elem_classes=["ax-cubic-surface", "ax-glass-action"],
                             )
-                            clear_button = gr.Button("Clear", variant="secondary")
+                            clear_button = gr.Button(
+                                "Clear", variant="secondary",
+                                elem_classes=["ax-cubic-surface", "ax-glass-action"],
+                            )
                         status = gr.HTML(EMPTY_STATUS_HTML)
 
                     with gr.Column(
                         scale=7,
                         min_width=400,
-                        elem_classes=["workspace-panel", "workspace-output"],
+                        elem_classes=[
+                            "workspace-panel", "workspace-output", "ax-cubic-surface", "ax-cubic-fields"
+                        ],
                     ):
                         gr.HTML(WORKSPACE_OUTPUT_HEADER_HTML)
                         response = gr.Textbox(
@@ -349,6 +360,7 @@ def build_app(runtime: StudioRuntime | None = None) -> Any:
                         "Open report",
                         variant="primary",
                         elem_id="studio-report-button",
+                        elem_classes=["ax-cubic-surface", "ax-glass-action"],
                     )
                 report_summary = gr.HTML(EMPTY_REPORT_HTML)
                 with gr.Accordion("Text summary", open=False):
@@ -416,13 +428,17 @@ def launch_studio(
         inbrowser=inbrowser,
         share=False,
         show_error=False,
-        allowed_paths=[],
+        allowed_paths=[str(MISANS_PATH)],
         max_file_size=MAX_VIDEO_BYTES,
         enable_monitoring=False,
         strict_cors=True,
         footer_links=[],
         theme="base",
-        css=STUDIO_CSS,
+        css=STUDIO_SCOPED_CSS,
+        head=STUDIO_CONTOUR_HEAD
+        + '<link rel="stylesheet" href="/gradio_api/file='
+        + quote((MISANS_PATH / "misans.css").as_posix(), safe="/:")
+        + '">',
         js=STUDIO_NAV_JS,
         favicon_path=ALVENX_MONOGRAM_PATH,
     )

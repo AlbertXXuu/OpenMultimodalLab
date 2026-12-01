@@ -224,6 +224,17 @@ workspace state. It stays still at the top and scrolls immediately when reduced
 motion is enabled. Use `oml run` for durable, comparable evidence.
 See the [local interface guide and security boundary](docs/alvenx-studio.md).
 
+The Studio uses Instrument Sans for Latin text and MiSans for Chinese prompts, responses,
+controls and report tables. The original MiSans 400/500/600/700 WOFF2 subsets and stylesheet
+are packaged under `src/openmultimodal_lab/assets/fonts/misans/`; Gradio serves only that
+font directory through its native file route. Subsets load when their glyphs are needed,
+without a font CDN. Code and the text-summary code view use explicit Latin monospace
+faces followed by MiSans for Chinese glyphs, preserving Latin code alignment.
+Official full-font faces cover glyphs absent from the web subsets; their Unicode ranges
+limit this fallback to the missing glyphs while common text keeps using the small subsets.
+The official [MiSans license](src/openmultimodal_lab/assets/fonts/misans/MiSans-License-Agreement.pdf)
+and provenance manifest accompany every wheel; see [third-party notices](THIRD_PARTY_NOTICES.md).
+
 ## Run a real local model
 
 Use a separate Python 3.11 or 3.12 environment. Install a CUDA-enabled PyTorch

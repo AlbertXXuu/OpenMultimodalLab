@@ -43,6 +43,7 @@ from openmultimodal_lab.studio_assets import (
     IMAGE_UPLOAD_GUIDANCE_HTML,
     INSTRUMENT_SANS_REVISION,
     INSTRUMENT_SANS_SHA256,
+    MISANS_PATH,
     OVERVIEW_HTML,
     STUDIO_CSS,
     STUDIO_NAV_JS,
@@ -162,6 +163,16 @@ class StudioHomeBrowserTests(unittest.TestCase):
                         self.assertEqual(page.evaluate(state), before)
                 self.assertEqual(home.evaluate("element => getComputedStyle(element).width"), "160px")
                 self.assertEqual(home.evaluate("element => getComputedStyle(element).outlineStyle"), "solid")
+                page.set_viewport_size({"width": 320, "height": 800})
+                selector = page.get_by_role("combobox", name="Studio view")
+                self.assertTrue(selector.is_visible())
+                self.assertEqual(selector.input_value(), "reports")
+                self.assertLessEqual(selector.evaluate("el => el.getBoundingClientRect().right"), 320)
+                page.locator("[data-tab-id=run]").evaluate(
+                    "tab => tab.addEventListener('click', () => { window.chosenView = tab.dataset.tabId; })"
+                )
+                selector.select_option("run")
+                self.assertEqual(page.evaluate("window.chosenView"), "run")
             finally:
                 browser.close()
 
@@ -445,6 +456,13 @@ class StudioRuntimeTests(unittest.TestCase):
     def test_studio_uses_one_locked_brand_type_system(self) -> None:
         self.assertIn('font-family: "Instrument Sans"', STUDIO_CSS)
         self.assertIn('--alx-font: "Instrument Sans"', STUDIO_CSS)
+        self.assertIn(
+            '--alx-mono: "Cascadia Code", "SFMono-Regular", Menlo, Consolas, '
+            '"Liberation Mono", "MiSans", monospace;',
+            STUDIO_CSS,
+        )
+        for selector in ("code", "pre", "kbd", "samp", ".cm-scroller", ".cm-content", ".cm-line"):
+            self.assertIn(f".gradio-container {selector}", STUDIO_CSS)
         self.assertIn('font-feature-settings: "ss01" 1, "ss02" 1', STUDIO_CSS)
         self.assertNotIn('class="brand-ai"', BRAND_HEADER_HTML)
         self.assertIn("text-transform: uppercase", STUDIO_CSS)
@@ -500,6 +518,22 @@ class StudioRuntimeTests(unittest.TestCase):
             "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e",
         )
         self.assertIn("SIL OPEN FONT LICENSE Version 1.1", license_text)
+
+    def test_misans_package_retains_original_shards_css_and_license(self) -> None:
+        manifest = json.loads((MISANS_PATH / "manifest.json").read_text(encoding="utf-8"))
+        self.assertEqual(manifest["font_family"], "MiSans")
+        self.assertEqual(manifest["css_weights"], [400, 500, 600, 700])
+        self.assertEqual(len(manifest["files"]), 228)
+        self.assertEqual(
+            sorted(path.name for path in MISANS_PATH.glob("*.woff2")),
+            sorted(entry["file"] for entry in manifest["files"]),
+        )
+        for entry in [manifest["local_css"], manifest["license"], *manifest["files"]]:
+            payload = (MISANS_PATH / entry["file"]).read_bytes()
+            self.assertEqual(len(payload), entry["bytes"])
+            self.assertEqual(hashlib.sha256(payload).hexdigest(), entry["sha256"])
+        self.assertIn('"Instrument Sans", "MiSans"', STUDIO_CSS)
+        self.assertIn("var(--alx-mono)", STUDIO_CSS)
 
     def test_packaged_header_wordmark_uses_canonical_font_outlines(self) -> None:
         project_root = Path(__file__).resolve().parents[1]
@@ -922,7 +956,9 @@ class StudioGradioTests(unittest.TestCase):
         self.assertEqual(result, "launched")
         self.assertEqual(fake.kwargs["server_name"], "127.0.0.1")
         self.assertFalse(fake.kwargs["share"])
-        self.assertEqual(fake.kwargs["allowed_paths"], [])
+        self.assertEqual(fake.kwargs["allowed_paths"], [str(MISANS_PATH)])
+        self.assertIn("/gradio_api/file=", fake.kwargs["head"])
+        self.assertTrue(fake.kwargs["head"].endswith('/misans.css">'))
         self.assertFalse(fake.kwargs["enable_monitoring"])
         self.assertTrue(fake.kwargs["strict_cors"])
         self.assertEqual(fake.kwargs["js"], STUDIO_NAV_JS)

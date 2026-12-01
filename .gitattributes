@@ -16,3 +16,9 @@ LICENSE text eol=lf
 *.b64 text eol=lf
 *.png binary
 *.avi binary
+
+# Preserve the original embedded MiSans license byte for byte.
+**/fonts/misans/MiSans-License-Agreement.pdf binary
+**/fonts/misans/*.css text eol=lf
+**/fonts/misans/misans-upstream.css whitespace=-blank-at-eof
+**/assets/studio/alvenx-glass-controls.css text eol=lf

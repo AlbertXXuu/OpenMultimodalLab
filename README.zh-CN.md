@@ -185,6 +185,14 @@ Reports 和项目介绍后置，同时严格区分试玩结果与正式评测证
 `oml run`。完整使用方法和安全边界见
 [本地界面说明](docs/alvenx-studio.md)。
 
+Studio 的拉丁文字使用 Instrument Sans；中文 Prompt、回答、控件和报告表格统一使用
+MiSans。官方原样 400/500/600/700 WOFF2 分片、样式和来源清单位于
+`src/openmultimodal_lab/assets/fonts/misans/`，随 wheel 分发，由 Gradio 的原生文件路由
+只公开该字体目录，按实际字形需要加载。代码及文本摘要代码视图的拉丁文字保留等宽字体，
+中文使用 MiSans；字体栈将明确的拉丁等宽字体置于 MiSans 前，通用等宽回退置于末尾。
+网页分片缺失的字形由官方原样完整字体按缺失 Unicode 范围补齐。
+字体适用独立的 [MiSans 许可证](src/openmultimodal_lab/assets/fonts/misans/MiSans-License-Agreement.pdf)。
+
 ## 运行真实本地模型
 
 真实模型建议使用独立 Python 3.11/3.12 环境。先按硬件安装 CUDA 版

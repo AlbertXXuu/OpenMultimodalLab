@@ -15,7 +15,6 @@ from .studio import (
     VideoUploadInfo,
 )
 
-
 INSTRUMENT_SANS_REVISION = "7fa22308a3d0c94ee2b3cd537a1196b65db34a3e"
 INSTRUMENT_SANS_SHA256 = (
     "aa72922aafcc0dc18f36ec1d805b0212057dabe8b9d5b8b57f67035aea1b826d"
@@ -40,6 +39,7 @@ def _verified_monogram_path() -> Path:
 
 
 ALVENX_MONOGRAM_PATH = _verified_monogram_path()
+MISANS_PATH = Path(__file__).resolve().parent / "assets/fonts/misans"
 
 
 def _verified_base64(relative: str, expected_sha256: str, magic: bytes) -> str:
@@ -85,24 +85,31 @@ _INSTRUMENT_SANS_FONT_FACE = f"""
 """
 
 
-def _studio_theme() -> str:
+def _studio_theme(filename: str = "alvenx-studio.css") -> str:
     return files("openmultimodal_lab").joinpath(
-        "assets/studio/alvenx-studio.css"
+        f"assets/studio/{filename}"
     ).read_text(encoding="utf-8")
 
 
 BRAND_HEADER_HTML = f"""
-<header id="alvenx-header" class="studio-shell">
+<header id="alvenx-header" class="studio-shell ax-product-header ax-glass-chrome">
   <button type="button" class="brand-wordmark" data-alvenx-home aria-label="AlvenX — Back to top">
     <img class="brand-wordmark-image"
          src="data:image/svg+xml;base64,{_alvenx_wordmark_base64()}"
          alt="AlvenX">
   </button>
   <nav class="header-nav" aria-label="OpenMultimodalLab views">
-    <button type="button" class="active" data-studio-tab="run" aria-current="page">Run</button>
-    <button type="button" data-studio-tab="reports">Reports</button>
-    <button type="button" data-studio-tab="method">Method</button>
+    <button type="button" class="active ax-glass-nav-item" data-studio-tab="run" aria-current="page">Run</button>
+    <button type="button" class="ax-glass-nav-item" data-studio-tab="reports">Reports</button>
+    <button type="button" class="ax-glass-nav-item" data-studio-tab="method">Method</button>
   </nav>
+  <span class="compact-view-shell ax-glass-action">
+    <select class="compact-view" aria-label="Studio view">
+      <option value="run">Run</option>
+      <option value="reports">Reports</option>
+      <option value="method">Method</option>
+    </select>
+  </span>
   <span class="local-badge"><i aria-hidden="true"></i>Studio v1.1.2 · Evidence v1.0.0</span>
 </header>
 """.strip()
@@ -110,6 +117,7 @@ BRAND_HEADER_HTML = f"""
 
 STUDIO_NAV_JS = r"""(() => {
   document.title = "OpenMultimodalLab · AlvenX";
+  document.documentElement.classList.add("ax-glass-system");
   let attempts = 0;
   const bind = () => {
     const header = document.querySelector("#alvenx-header");
@@ -128,11 +136,13 @@ STUDIO_NAV_JS = r"""(() => {
       });
     };
     const controls = [...header.querySelectorAll("[data-studio-tab]")];
+    const compactView = header.querySelector(".compact-view");
     const tabs = () => [...tabRoot.querySelectorAll("button[role='tab']")];
     tabRoot.setAttribute("aria-hidden", "true");
     tabs().forEach((tab) => { tab.tabIndex = -1; });
     const sync = () => {
       const selected = tabs().find((tab) => tab.getAttribute("aria-selected") === "true");
+      if (selected) compactView.value = selected.dataset.tabId;
       controls.forEach((control) => {
         const active = control.dataset.studioTab === selected?.dataset.tabId;
         control.classList.toggle("active", active);
@@ -142,12 +152,14 @@ STUDIO_NAV_JS = r"""(() => {
       });
     };
 
+    const showView = (id) => {
+      tabs().find((tab) => tab.dataset.tabId === id)?.click();
+      sync();
+    };
     controls.forEach((control) => {
-      control.onclick = () => {
-        tabs().find((tab) => tab.dataset.tabId === control.dataset.studioTab)?.click();
-        sync();
-      };
+      control.onclick = () => showView(control.dataset.studioTab);
     });
+    compactView.onchange = () => showView(compactView.value);
     new MutationObserver(sync).observe(tabRoot, {
       attributes: true,
       subtree: true,
@@ -160,7 +172,7 @@ STUDIO_NAV_JS = r"""(() => {
 
 
 WORKSPACE_GUIDE_HTML = """
-<section class="run-map" aria-labelledby="run-map-title">
+<section class="run-map ax-cubic-surface" aria-labelledby="run-map-title">
   <header>
     <span class="kicker">LOCAL MULTIMODAL WORKBENCH</span>
     <h1 id="run-map-title">Turn one source into inspectable evidence.</h1>
@@ -215,7 +227,7 @@ VIDEO_UPLOAD_GUIDANCE_HTML = """
 
 
 REPORT_INTRO_HTML = """
-<section class="report-intro">
+<section class="report-intro ax-cubic-surface">
   <div><span class="kicker">DURABLE EVIDENCE</span>
     <h1>Inspect the preserved run.</h1></div>
   <p>Open a JSONL record produced by <code>oml run</code>. Summary, protocol status,
@@ -226,7 +238,7 @@ REPORT_INTRO_HTML = """
 
 OVERVIEW_HTML = """
 <main class="method-stack studio-shell">
-  <section class="method-hero">
+  <section class="method-hero ax-cubic-surface">
     <span class="kicker">OPENMULTIMODALLAB · V1</span>
     <h1>Measure multimodal models,<br><em>with reproducible evidence.</em></h1>
     <p>OpenMultimodalLab runs pinned local vision-language models against versioned
@@ -456,3 +468,13 @@ def render_report_summary(view: ReportView) -> str:
 
 
 STUDIO_CSS = _INSTRUMENT_SANS_FONT_FACE + _studio_theme()
+# Gradio's CSS scoper drops feature queries. Keep its scoped base and let the
+# browser parse just the packaged, feature-gated contour rules in the head.
+_base_front, _after_base = STUDIO_CSS.split("/* BEGIN AlvenX cubic surface contours */", 1)
+_canonical_contours, _theme_tail = _after_base.split("/* END AlvenX cubic surface contours */", 1)
+_base_back, _studio_contours = _theme_tail.split("/* BEGIN Studio cubic overrides */", 1)
+STUDIO_SCOPED_CSS = _base_front + _base_back
+STUDIO_CONTOUR_HEAD = (
+    "<style>@layer alvenx-contours {\n" + _canonical_contours + _studio_contours + "\n}</style>"
+    "<style>" + _studio_theme("alvenx-glass-controls.css") + "</style>"
+)

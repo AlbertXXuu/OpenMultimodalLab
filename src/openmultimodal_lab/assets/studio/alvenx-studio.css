@@ -1,8 +1,8 @@
 /* OpenMultimodalLab interface revision 2026-08-30.1 */
 :root {
   color-scheme: light;
-  --alx-font: "Instrument Sans", "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif;
-  --alx-mono: "Cascadia Code", "SFMono-Regular", Consolas, monospace;
+  --alx-font: "Instrument Sans", "MiSans", "Microsoft YaHei UI", "PingFang SC", Arial, sans-serif;
+  --alx-mono: "Cascadia Code", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", "MiSans", monospace;
   --alx-ink: #0b1731;
   --alx-reading: #334155;
   --alx-muted: #52647a;
@@ -80,7 +80,10 @@ gradio-app { background: transparent !important; }
   font-family: var(--alx-font) !important;
   font-feature-settings: "ss01" 1, "ss02" 1;
 }
-.gradio-container code, .gradio-container pre { font-family: var(--alx-mono) !important; }
+.gradio-container code, .gradio-container pre, .gradio-container kbd, .gradio-container samp,
+.gradio-container .cm-editor, .gradio-container .cm-scroller,
+.gradio-container .cm-content, .gradio-container .cm-line,
+.gradio-container .cm-editor textarea { font-family: var(--alx-mono) !important; }
 .gradio-container .block,
 .gradio-container .form,
 .gradio-container .panel { box-shadow: none; }
@@ -118,6 +121,113 @@ gradio-app { background: transparent !important; }
   -webkit-backdrop-filter: blur(18px) saturate(148%);
   transform: translateX(-50%);
 }
+/* BEGIN AlvenX cubic surface contours */
+:is(.ax-product-header, .ax-cubic-surface, #alvenx-header,
+    .ax-cubic-fields :is(select, textarea, input:not([type=range], [type=file], [type=checkbox], [type=radio]))) {
+  --ax-cubic-r: var(--ax-corner-size, 26px);
+  --ax-cubic-unit-a: .18;
+  --ax-cubic-unit-b: .28;
+  --ax-cubic-unit-c: .54;
+  --ax-cubic-unit-d: .64;
+  --ax-cubic-unit-e: .82;
+  --ax-cubic-a: calc(var(--ax-cubic-unit-a) * var(--ax-cubic-r));
+  --ax-cubic-b: calc(var(--ax-cubic-unit-b) * var(--ax-cubic-r));
+  --ax-cubic-c: calc(var(--ax-cubic-unit-c) * var(--ax-cubic-r));
+  --ax-cubic-d: calc(var(--ax-cubic-unit-d) * var(--ax-cubic-r));
+  --ax-cubic-e: calc(var(--ax-cubic-unit-e) * var(--ax-cubic-r));
+  --ax-surface-curve:
+    hline to calc(100% - var(--ax-cubic-r)),
+    curve by var(--ax-cubic-e) var(--ax-cubic-a) with var(--ax-cubic-b) 0 / var(--ax-cubic-d) 0,
+    curve by var(--ax-cubic-a) var(--ax-cubic-e) with var(--ax-cubic-a) var(--ax-cubic-a) / var(--ax-cubic-a) var(--ax-cubic-c),
+    vline to calc(100% - var(--ax-cubic-r)),
+    curve by calc(-1 * var(--ax-cubic-a)) var(--ax-cubic-e) with 0 var(--ax-cubic-b) / 0 var(--ax-cubic-d),
+    curve by calc(-1 * var(--ax-cubic-e)) var(--ax-cubic-a) with calc(-1 * var(--ax-cubic-a)) var(--ax-cubic-a) / calc(-1 * var(--ax-cubic-c)) var(--ax-cubic-a),
+    hline to var(--ax-cubic-r),
+    curve by calc(-1 * var(--ax-cubic-e)) calc(-1 * var(--ax-cubic-a)) with calc(-1 * var(--ax-cubic-b)) 0 / calc(-1 * var(--ax-cubic-d)) 0,
+    curve by calc(-1 * var(--ax-cubic-a)) calc(-1 * var(--ax-cubic-e)) with calc(-1 * var(--ax-cubic-a)) calc(-1 * var(--ax-cubic-a)) / calc(-1 * var(--ax-cubic-a)) calc(-1 * var(--ax-cubic-c)),
+    vline to var(--ax-cubic-r),
+    curve by var(--ax-cubic-a) calc(-1 * var(--ax-cubic-e)) with 0 calc(-1 * var(--ax-cubic-b)) / 0 calc(-1 * var(--ax-cubic-d)),
+    curve by var(--ax-cubic-e) calc(-1 * var(--ax-cubic-a)) with var(--ax-cubic-a) calc(-1 * var(--ax-cubic-a)) / var(--ax-cubic-c) calc(-1 * var(--ax-cubic-a)),
+    close;
+  --ax-surface-cubic: shape(from var(--ax-cubic-r) 0, var(--ax-surface-curve));
+}
+
+:is(.ax-product-header, #alvenx-header) {
+  --ax-cubic-r: 30.4px;
+  --ax-cubic-unit-a: .24;
+  --ax-cubic-unit-b: .04;
+  --ax-cubic-unit-c: .72;
+  --ax-cubic-unit-d: .52;
+  --ax-cubic-unit-e: .76;
+}
+
+@supports (clip-path: shape(evenodd from 0 0, hline to 100%, close)) and
+    ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (forced-colors: none) {
+    :is(.ax-product-header, #alvenx-header) {
+      border-color: transparent;
+      background-color: transparent;
+      box-shadow: 0 24px 72px rgb(71 105 148 / 12%);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :is(.ax-product-header, #alvenx-header)::before,
+    :is(.ax-product-header, #alvenx-header)::after {
+      position: absolute;
+      z-index: -1;
+      inset: -1px;
+      pointer-events: none;
+      content: "";
+    }
+
+    :is(.ax-product-header, #alvenx-header)::before {
+      background-color: var(--ax-product-header-fill, rgb(255 255 255 / 26%));
+      box-shadow: inset 0 1.75px 2.5px rgb(255 255 255 / 14%),
+        inset 0 -1.5px 3px rgb(79 70 229 / 7.5%);
+      -webkit-backdrop-filter: blur(18px) saturate(148%);
+      backdrop-filter: blur(18px) saturate(148%);
+      clip-path: var(--ax-surface-cubic);
+    }
+
+    :is(.ax-product-header, #alvenx-header)::after {
+      /* The inner copy has the same profile, inset one CSS pixel along the straight sides. */
+      --ax-rim-r: calc(var(--ax-cubic-r) - 1px);
+      --ax-rim-a: calc(var(--ax-cubic-unit-a) * var(--ax-rim-r));
+      --ax-rim-b: calc(var(--ax-cubic-unit-b) * var(--ax-rim-r));
+      --ax-rim-c: calc(var(--ax-cubic-unit-c) * var(--ax-rim-r));
+      --ax-rim-d: calc(var(--ax-cubic-unit-d) * var(--ax-rim-r));
+      --ax-rim-e: calc(var(--ax-cubic-unit-e) * var(--ax-rim-r));
+      background: linear-gradient(
+        rgb(255 255 255 / 62.5%), transparent 26%,
+        transparent 74%, rgb(79 70 229 / 18%)
+      ), rgb(255 255 255 / 68%);
+      clip-path: shape(evenodd from var(--ax-cubic-r) 0, var(--ax-surface-curve),
+        move to var(--ax-cubic-r) 1px,
+        hline to calc(100% - var(--ax-cubic-r)),
+        curve by var(--ax-rim-e) var(--ax-rim-a) with var(--ax-rim-b) 0 / var(--ax-rim-d) 0,
+        curve by var(--ax-rim-a) var(--ax-rim-e) with var(--ax-rim-a) var(--ax-rim-a) / var(--ax-rim-a) var(--ax-rim-c),
+        vline to calc(100% - var(--ax-cubic-r)),
+        curve by calc(-1 * var(--ax-rim-a)) var(--ax-rim-e) with 0 var(--ax-rim-b) / 0 var(--ax-rim-d),
+        curve by calc(-1 * var(--ax-rim-e)) var(--ax-rim-a) with calc(-1 * var(--ax-rim-a)) var(--ax-rim-a) / calc(-1 * var(--ax-rim-c)) var(--ax-rim-a),
+        hline to var(--ax-cubic-r),
+        curve by calc(-1 * var(--ax-rim-e)) calc(-1 * var(--ax-rim-a)) with calc(-1 * var(--ax-rim-b)) 0 / calc(-1 * var(--ax-rim-d)) 0,
+        curve by calc(-1 * var(--ax-rim-a)) calc(-1 * var(--ax-rim-e)) with calc(-1 * var(--ax-rim-a)) calc(-1 * var(--ax-rim-a)) / calc(-1 * var(--ax-rim-a)) calc(-1 * var(--ax-rim-c)),
+        vline to var(--ax-cubic-r),
+        curve by var(--ax-rim-a) calc(-1 * var(--ax-rim-e)) with 0 calc(-1 * var(--ax-rim-b)) / 0 calc(-1 * var(--ax-rim-d)),
+        curve by var(--ax-rim-e) calc(-1 * var(--ax-rim-a)) with var(--ax-rim-a) calc(-1 * var(--ax-rim-a)) / var(--ax-rim-c) calc(-1 * var(--ax-rim-a)),
+        close
+      );
+    }
+  }
+
+  @media (forced-colors: none) and (prefers-contrast: more) {
+    :is(.ax-product-header, #alvenx-header)::before { background-color: rgb(248 251 255 / 78%); }
+    :is(.ax-product-header, #alvenx-header)::after { background: rgb(15 23 42 / 42%); }
+  }
+}
+/* END AlvenX cubic surface contours */
+
 .brand-wordmark { display: flex; align-items: center; flex: 0 0 auto; width: 160px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; user-select: none; }
 #alvenx-header .brand-wordmark:focus-visible { outline: 3px solid rgb(37 99 235 / 45%) !important; outline-offset: 4px !important; }
 .brand-wordmark-image { display: block; width: 160px; height: auto; }
@@ -393,6 +503,8 @@ gradio-app { background: transparent !important; }
 button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible,
 [role="tab"]:focus-visible, summary:focus-visible { outline: 3px solid rgb(37 99 235 / 42%) !important; outline-offset: 3px !important; }
 
+.compact-view-shell { display: none; }
+
 @media (max-width: 1099px) {
   .gradio-container { padding-inline: 18px !important; }
   .run-map { grid-template-columns: minmax(0, 1fr); align-items: start; }
@@ -412,6 +524,114 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .method-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+@media (max-width: 720px) {
+  #studio-tabs .html-container:has(.run-map, .report-intro, .method-hero) { padding-inline: 0; }
+  #alvenx-header { gap: 8px; }
+  #alvenx-header .header-nav, #alvenx-header .local-badge { display: none; }
+  #alvenx-header .compact-view-shell {
+    display: block; flex: 0 1 7rem; min-width: 0; min-height: 44px;
+    margin-left: auto;
+  }
+  #alvenx-header .compact-view {
+    display: block; width: 100%; min-height: 44px;
+    padding: 3px 6px; border: 1px solid var(--alx-rule);
+    border-radius: 12px; background-color: var(--alx-inset);
+    color: var(--alx-ink); font: 620 13px/1.3 var(--alx-font); appearance: auto;
+  }
+  #alvenx-header .compact-view:focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+  .run-map ol { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 12px; }
+  .run-map li { padding: 4px 10px; }
+  .run-map li span { margin-bottom: 5px; }
+  .workspace-panel-header { flex-wrap: wrap; gap: 8px; }
+  .panel-note { max-width: 100%; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+}
+
+/* BEGIN Studio cubic overrides */
+@supports (clip-path: shape(from 0 0, line to 100% 100%, close)) {
+  .ax-cubic-fields :is(select, textarea, input:not([type=range], [type=file], [type=checkbox], [type=radio])),
+  .ax-cubic-surface:not(.studio-range) {
+    --ax-corner-size: 14px;
+    border-radius: 0 !important;
+    clip-path: var(--ax-surface-cubic);
+  }
+  .ax-cubic-surface:is(.run-map, .report-intro, .method-hero, .workspace-panel) { --ax-corner-size: 24px; }
+  .ax-cubic-surface:is(.workspace-actions button, #studio-report-button) { --ax-corner-size: 20px; }
+  .ax-cubic-fields :is(select, textarea, input:not([type=range], [type=file], [type=checkbox], [type=radio])) {
+    transition-property: background-color, border-color, box-shadow !important;
+  }
+
+  /* Keep the dropdown's popup and descendant focus cues outside the decorative clip. */
+  .workspace-panel.ax-cubic-surface {
+    --studio-surface-fill: var(--alx-panel);
+    position: relative;
+    isolation: isolate;
+    clip-path: none;
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .workspace-output.ax-cubic-surface { --studio-surface-fill: var(--alx-panel-soft); }
+  .workspace-panel.ax-cubic-surface::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--studio-surface-fill);
+    clip-path: var(--ax-surface-cubic);
+  }
+
+  .studio-range.ax-cubic-surface { --ax-corner-size: 6px; }
+  .studio-range input[type=range]::-webkit-slider-thumb {
+    border-radius: 0;
+    clip-path: var(--ax-surface-cubic);
+  }
+  .studio-range input[type=range]::-moz-range-thumb {
+    border-radius: 0;
+    clip-path: var(--ax-surface-cubic);
+  }
+
+  .ax-cubic-fields :is(select, textarea, input:not([type=range], [type=file], [type=checkbox], [type=radio])):focus-visible,
+  button.ax-cubic-surface:focus-visible {
+    outline: 3px solid rgb(37 99 235 / 52%) !important;
+    outline-offset: -4px !important;
+  }
+}
+
+@media (forced-colors: none) {
+  .ax-glass-system #alvenx-header .header-nav,
+  .ax-glass-system #alvenx-header .ax-glass-nav-item,
+  .ax-glass-system #alvenx-header .compact-view,
+  .ax-glass-system button.ax-glass-action {
+    background: transparent !important;
+    border-color: transparent !important;
+    box-shadow: none !important;
+  }
+  .ax-glass-system button.ax-glass-action {
+    clip-path: none !important;
+    overflow: visible !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .ax-glass-system button.ax-glass-action:focus-visible {
+    outline-offset: 3px !important;
+  }
+}
+
+/* Gradio scopes its base rules. Keep the same shared header material on the shaped layers. */
+@supports (clip-path: shape(evenodd from 0 0, hline to 100%, close)) and
+    ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (forced-colors: none) {
+    #alvenx-header {
+      border-color: transparent !important;
+      background-color: transparent !important;
+      box-shadow: 0 24px 72px rgb(71 105 148 / 12%) !important;
+      -webkit-backdrop-filter: none !important;
+      backdrop-filter: none !important;
+    }
+  }
 }

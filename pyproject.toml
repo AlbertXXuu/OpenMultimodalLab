@@ -66,5 +66,6 @@ openmultimodal_lab = [
   "assets/brand/*.svg",
   "assets/fonts/*.b64",
   "assets/fonts/*.txt",
+  "assets/fonts/misans/*",
   "assets/studio/*.css",
 ]
