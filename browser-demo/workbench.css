@@ -19,6 +19,8 @@ label { display: block; margin-bottom: 5px; font-weight: 620; }
 select, textarea, input:not([type=range]) { box-sizing: border-box; min-width: 0; max-width: 100%; font: inherit; color: inherit; }
 select, textarea, #answer { width: 100%; min-height: 44px; border: 1px solid var(--ax-rule); background: white; border-radius: 12px; padding: 8px 10px; }
 textarea { resize: vertical; }
+.workbench-field { display: grid; min-width: 0; }
+.workbench-field--prompt { margin-bottom: 12px; }
 :is(input, select, textarea, summary, button, pre, a):focus-visible { outline: 2px solid #2563eb; outline-offset: 3px; }
 .file-label { margin-top: 14px; }
 #upload { min-height: 44px; }
@@ -38,7 +40,7 @@ textarea { resize: vertical; }
 #upload:is(:hover, :focus-visible)::file-selector-button { background: linear-gradient(155deg, #f6faff, #dee6ff); border-color: #9fb1e7; }
 .message:empty { display: none; }
 .message { color: #4f46e5; font-size: .88rem; }
-textarea, details, .actions { margin-bottom: 12px; }
+details, .actions { margin-bottom: 12px; }
 details { border-top: 1px solid var(--ax-rule); padding: 8px 0 0; }
 summary { min-height: 44px; align-content: center; cursor: pointer; }
 .range { display: flex; gap: 10px; align-items: center; }
@@ -94,21 +96,91 @@ summary { min-height: 44px; align-content: center; cursor: pointer; }
 #timing dt { font-weight: 620; }
 #timing dd { margin: 0; font-variant-numeric: tabular-nums; }
 #check-title { border-top: 1px solid var(--ax-rule); padding-top: 16px; }
-#scoring input { flex: 1 1 130px; }
+#scoring .workbench-field { flex: 1 1 130px; }
 #scored { min-height: 1.4em; margin-bottom: 0; }
 footer { margin: 20px 0 0; }
-@supports (clip-path: shape(from 0 0, hline to 100%, close)) {
-  .workspace > .ax-cubic-surface {
-    --ax-corner-size: 20px;
-    border-radius: 0;
-    clip-path: var(--ax-surface-cubic);
+@supports (clip-path: shape(evenodd from 0 0, hline to 100%, close)) {
+  @media (forced-colors: none) {
+    .workspace > .ax-cubic-surface {
+      --ax-corner-size: 20px;
+      --workbench-surface-fill: rgb(255 255 255 / 52%);
+      --workbench-paint-inset: -1px;
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .workbench-field {
+      --ax-corner-size: 13px;
+      --workbench-surface-fill: #fff;
+      --workbench-paint-inset: 0px;
+    }
+
+    .workspace > .ax-cubic-surface,
+    .workbench-field {
+      --workbench-rim-width: 1px;
+      --workbench-rim-color: var(--ax-rule);
+      position: relative;
+      isolation: isolate;
+    }
+
+    .workbench-field > :is(select, textarea, input) {
+      border-color: transparent;
+      background: transparent;
+    }
+
+    .workbench-field:has(> :focus-visible) {
+      --workbench-rim-width: 2px;
+      --workbench-rim-color: var(--ax-blue);
+    }
+
+    .workbench-field > :focus-visible { outline: none; }
+
+    :is(.workspace > .ax-cubic-surface, .workbench-field)::before,
+    :is(.workspace > .ax-cubic-surface, .workbench-field)::after {
+      position: absolute;
+      inset: var(--workbench-paint-inset, 0);
+      z-index: -1;
+      pointer-events: none;
+      content: "";
+    }
+
+    :is(.workspace > .ax-cubic-surface, .workbench-field)::before {
+      background: var(--workbench-surface-fill);
+      clip-path: var(--ax-surface-cubic);
+    }
+
+    /* Both edges have the same curve profile. The inner copy is inset by the current stroke width. */
+    :is(.workspace > .ax-cubic-surface, .workbench-field)::after {
+      --rim-r: calc(var(--ax-cubic-r) - var(--workbench-rim-width));
+      --rim-a: calc(var(--ax-cubic-unit-a) * var(--rim-r));
+      --rim-b: calc(var(--ax-cubic-unit-b) * var(--rim-r));
+      --rim-c: calc(var(--ax-cubic-unit-c) * var(--rim-r));
+      --rim-d: calc(var(--ax-cubic-unit-d) * var(--rim-r));
+      --rim-e: calc(var(--ax-cubic-unit-e) * var(--rim-r));
+      background: var(--workbench-rim-color);
+      clip-path: shape(evenodd from var(--ax-cubic-r) 0, var(--ax-surface-curve),
+        move to var(--ax-cubic-r) var(--workbench-rim-width),
+        hline to calc(100% - var(--ax-cubic-r)),
+        curve by var(--rim-e) var(--rim-a) with var(--rim-b) 0 / var(--rim-d) 0,
+        curve by var(--rim-a) var(--rim-e) with var(--rim-a) var(--rim-a) / var(--rim-a) var(--rim-c),
+        vline to calc(100% - var(--ax-cubic-r)),
+        curve by calc(-1 * var(--rim-a)) var(--rim-e) with 0 var(--rim-b) / 0 var(--rim-d),
+        curve by calc(-1 * var(--rim-e)) var(--rim-a) with calc(-1 * var(--rim-a)) var(--rim-a) / calc(-1 * var(--rim-c)) var(--rim-a),
+        hline to var(--ax-cubic-r),
+        curve by calc(-1 * var(--rim-e)) calc(-1 * var(--rim-a)) with calc(-1 * var(--rim-b)) 0 / calc(-1 * var(--rim-d)) 0,
+        curve by calc(-1 * var(--rim-a)) calc(-1 * var(--rim-e)) with calc(-1 * var(--rim-a)) calc(-1 * var(--rim-a)) / calc(-1 * var(--rim-a)) calc(-1 * var(--rim-c)),
+        vline to var(--ax-cubic-r),
+        curve by var(--rim-a) calc(-1 * var(--rim-e)) with 0 calc(-1 * var(--rim-b)) / 0 calc(-1 * var(--rim-d)),
+        curve by var(--rim-e) calc(-1 * var(--rim-a)) with var(--rim-a) calc(-1 * var(--rim-a)) / var(--rim-c) calc(-1 * var(--rim-a)),
+        close
+      );
+    }
+
+    @media (prefers-contrast: more) {
+      .workspace > .ax-cubic-surface,
+      .workbench-field:not(:has(> :focus-visible)) { --workbench-rim-color: var(--ax-ink-muted); }
+    }
   }
-  .workspace :is(select, textarea, #answer) {
-    --ax-corner-size: 13px;
-    border-radius: 0;
-    clip-path: var(--ax-surface-cubic);
-  }
-  .workspace :is(select, textarea, #answer):focus-visible { outline-offset: -3px; }
 }
 @media (max-width: 760px) {
   main { padding-top: 108px; }
