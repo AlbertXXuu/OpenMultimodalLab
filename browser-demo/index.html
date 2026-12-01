@@ -36,10 +36,10 @@
           <img id="preview" alt="" aria-describedby="media-desc" width="512" height="320">
           <span class="sr-only" id="media-desc" data-label="preview">Image supplied to the model.</span>
         </div>
-        <label class="file-label" for="upload" data-label="upload">Use your own image</label>
+        <label class="file-label" id="file-label" for="upload" data-label="upload">Use your own image</label>
         <div class="file-picker">
-          <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" aria-describedby="file-error">
-          <span class="file-picker__button ax-glass-action" data-label="choose-image" aria-hidden="true">Choose image</span>
+          <input id="upload" type="file" accept="image/png,image/jpeg,image/webp" aria-labelledby="file-label" aria-describedby="file-error">
+          <label class="file-picker__button ax-glass-action" for="upload" data-label="choose-image">Choose image</label>
           <span class="file-picker__name" id="file-name" aria-hidden="true">No image selected</span>
         </div>
         <p id="file-error" class="message" role="alert"></p>
