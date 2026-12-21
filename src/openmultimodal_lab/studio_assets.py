@@ -455,4 +455,10 @@ def render_report_summary(view: ReportView) -> str:
     )
 
 
-STUDIO_CSS = _INSTRUMENT_SANS_FONT_FACE + _studio_theme()
+# The canonical contour uses feature queries and CSS shape() syntax. Send the
+# header paint block directly to the browser, outside Gradio's CSS scoper.
+_studio_layout, _studio_header_paint = _studio_theme().split(
+    "/* BEGIN Studio native header paint */", 1
+)
+STUDIO_CSS = _INSTRUMENT_SANS_FONT_FACE + _studio_layout
+STUDIO_HEADER_HEAD = f"<style>{_studio_header_paint}</style>"
