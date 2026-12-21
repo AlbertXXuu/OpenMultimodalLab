@@ -45,6 +45,7 @@ from openmultimodal_lab.studio_assets import (
     INSTRUMENT_SANS_SHA256,
     OVERVIEW_HTML,
     STUDIO_CSS,
+    STUDIO_HEADER_HEAD,
     STUDIO_NAV_JS,
     VIDEO_UPLOAD_GUIDANCE_HTML,
     WORKSPACE_GUIDE_HTML,
@@ -102,7 +103,8 @@ class StudioHomeBrowserTests(unittest.TestCase):
         # Exercise the shipped header, styles, and binding with the DOM contract
         # used by Gradio; no inference backend or model download is needed.
         document = (
-            '<!doctype html><html><head><meta charset="utf-8"><style>' + STUDIO_CSS + '</style></head>'
+            '<!doctype html><html><head><meta charset="utf-8">' + STUDIO_HEADER_HEAD
+            + '<style>' + STUDIO_CSS + '</style></head>'
             '<body><form class="gradio-container" style="height:3000px">'
             '<div id="studio-brand-header">' + BRAND_HEADER_HTML + '</div>'
             '<div id="studio-tabs"><div class="tab-wrapper">'
@@ -120,6 +122,19 @@ class StudioHomeBrowserTests(unittest.TestCase):
                 page.goto("http://oml.test/?source=local#reports")
                 home = page.get_by_role("button", name="AlvenX — Back to top")
                 page.wait_for_function("() => document.querySelector('[data-alvenx-home]').onclick !== null")
+                header = page.locator("#alvenx-header")
+                self.assertEqual(header.evaluate("el => getComputedStyle(el).borderRadius"), "26px")
+                self.assertTrue(header.evaluate(
+                    "el => getComputedStyle(el, '::before').clipPath.startsWith('shape(')"
+                ))
+                self.assertTrue(header.evaluate(
+                    "el => getComputedStyle(el, '::after').clipPath.startsWith('shape(evenodd')"
+                ))
+                page.emulate_media(forced_colors="active")
+                self.assertEqual(header.evaluate(
+                    "el => getComputedStyle(el, '::before').clipPath"
+                ), "none")
+                page.emulate_media(forced_colors="none")
                 page.evaluate("""() => {
                     window.__homeDocument = 'retained';
                     window.__homeSubmits = 0;
@@ -590,7 +605,7 @@ class StudioRuntimeTests(unittest.TestCase):
         self.assertIn("#media-tabs", STUDIO_CSS)
         self.assertIn("#alvenx-header", STUDIO_CSS)
         self.assertIn("border-radius: 26px", STUDIO_CSS)
-        self.assertIn("background: rgb(255 255 255 / 26%)", STUDIO_CSS)
+        self.assertIn("background: rgb(255 255 255 / 26%)", STUDIO_HEADER_HEAD)
         self.assertIn("interface revision 2026-08-30.1", STUDIO_CSS)
         self.assertIn("line-height: 1.55 !important", STUDIO_CSS)
         self.assertIn('#media-tabs .visually-hidden button', STUDIO_CSS)
@@ -925,6 +940,7 @@ class StudioGradioTests(unittest.TestCase):
         self.assertEqual(fake.kwargs["allowed_paths"], [])
         self.assertFalse(fake.kwargs["enable_monitoring"])
         self.assertTrue(fake.kwargs["strict_cors"])
+        self.assertEqual(fake.kwargs["head"], STUDIO_HEADER_HEAD)
         self.assertEqual(fake.kwargs["js"], STUDIO_NAV_JS)
         self.assertEqual(fake.kwargs["favicon_path"], ALVENX_MONOGRAM_PATH)
 
