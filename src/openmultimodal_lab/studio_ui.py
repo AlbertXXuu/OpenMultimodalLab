@@ -35,6 +35,7 @@ from .studio_assets import (
     OVERVIEW_HTML,
     REPORT_INTRO_HTML,
     STUDIO_CSS,
+    STUDIO_HEADER_HEAD,
     STUDIO_NAV_JS,
     VIDEO_UPLOAD_GUIDANCE_HTML,
     WORKSPACE_GUIDE_HTML,
@@ -423,6 +424,7 @@ def launch_studio(
         footer_links=[],
         theme="base",
         css=STUDIO_CSS,
+        head=STUDIO_HEADER_HEAD,
         js=STUDIO_NAV_JS,
         favicon_path=ALVENX_MONOGRAM_PATH,
     )

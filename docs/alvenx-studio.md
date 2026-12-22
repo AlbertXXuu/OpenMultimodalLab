@@ -61,8 +61,10 @@ model. The AlvenX wordmark button returns to the actual document top and is
 a no-op when already there. Home navigation revision `2026-09-04.1` preserves
 the URL, browser history, selected view, inputs, and results. It supports keyboard
 activation and uses instant scrolling when reduced motion is requested.
-The glass header, segmented navigation, media
-selector, panels, and controls follow a nested radius system. Media and
+The Studio theme includes the shared AlvenX header contour and its 26 px radius
+fallback. The application delivers that section through the page head so the
+browser can apply the feature query directly. The navigation, media selector,
+panels, and controls follow a nested radius system. Media and
 response surfaces use bounded heights with aspect-safe previews, scrolling
 text, and full-screen media controls. Narrow layouts return to natural document
 scrolling and do not introduce horizontal overflow.

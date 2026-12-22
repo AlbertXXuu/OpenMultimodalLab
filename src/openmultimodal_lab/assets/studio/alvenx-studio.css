@@ -109,13 +109,7 @@ gradio-app { background: transparent !important; }
   align-items: center;
   gap: 28px;
   padding: 12px 18px 12px 22px;
-  border: 1px solid var(--alx-glass-edge);
   border-radius: 26px;
-  background: rgb(255 255 255 / 26%);
-  box-shadow: inset 0 1px 0 var(--alx-highlight),
-    inset 0 -1px 0 rgb(79 70 229 / 6%), var(--alx-shadow);
-  backdrop-filter: blur(18px) saturate(148%);
-  -webkit-backdrop-filter: blur(18px) saturate(148%);
   transform: translateX(-50%);
 }
 .brand-wordmark { display: flex; align-items: center; flex: 0 0 auto; width: 160px; min-height: 44px; margin: 0; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: pointer; user-select: none; }
@@ -415,3 +409,120 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
 }
+
+/* BEGIN Studio native header paint */
+#alvenx-header {
+  border: 1px solid var(--alx-glass-edge);
+  background: rgb(255 255 255 / 26%);
+  box-shadow: inset 0 1px 0 var(--alx-highlight),
+    inset 0 -1px 0 rgb(79 70 229 / 6%), var(--alx-shadow);
+  backdrop-filter: blur(18px) saturate(148%);
+  -webkit-backdrop-filter: blur(18px) saturate(148%);
+}
+
+/* BEGIN AlvenX cubic surface contours */
+:is(.ax-product-header, .ax-cubic-surface, #alvenx-header,
+    .ax-cubic-fields :is(select, textarea, input:not([type=range], [type=file], [type=checkbox], [type=radio]))) {
+  --ax-cubic-r: var(--ax-corner-size, 26px);
+  --ax-cubic-unit-a: .18;
+  --ax-cubic-unit-b: .28;
+  --ax-cubic-unit-c: .54;
+  --ax-cubic-unit-d: .64;
+  --ax-cubic-unit-e: .82;
+  --ax-cubic-a: calc(var(--ax-cubic-unit-a) * var(--ax-cubic-r));
+  --ax-cubic-b: calc(var(--ax-cubic-unit-b) * var(--ax-cubic-r));
+  --ax-cubic-c: calc(var(--ax-cubic-unit-c) * var(--ax-cubic-r));
+  --ax-cubic-d: calc(var(--ax-cubic-unit-d) * var(--ax-cubic-r));
+  --ax-cubic-e: calc(var(--ax-cubic-unit-e) * var(--ax-cubic-r));
+  --ax-surface-curve:
+    hline to calc(100% - var(--ax-cubic-r)),
+    curve by var(--ax-cubic-e) var(--ax-cubic-a) with var(--ax-cubic-b) 0 / var(--ax-cubic-d) 0,
+    curve by var(--ax-cubic-a) var(--ax-cubic-e) with var(--ax-cubic-a) var(--ax-cubic-a) / var(--ax-cubic-a) var(--ax-cubic-c),
+    vline to calc(100% - var(--ax-cubic-r)),
+    curve by calc(-1 * var(--ax-cubic-a)) var(--ax-cubic-e) with 0 var(--ax-cubic-b) / 0 var(--ax-cubic-d),
+    curve by calc(-1 * var(--ax-cubic-e)) var(--ax-cubic-a) with calc(-1 * var(--ax-cubic-a)) var(--ax-cubic-a) / calc(-1 * var(--ax-cubic-c)) var(--ax-cubic-a),
+    hline to var(--ax-cubic-r),
+    curve by calc(-1 * var(--ax-cubic-e)) calc(-1 * var(--ax-cubic-a)) with calc(-1 * var(--ax-cubic-b)) 0 / calc(-1 * var(--ax-cubic-d)) 0,
+    curve by calc(-1 * var(--ax-cubic-a)) calc(-1 * var(--ax-cubic-e)) with calc(-1 * var(--ax-cubic-a)) calc(-1 * var(--ax-cubic-a)) / calc(-1 * var(--ax-cubic-a)) calc(-1 * var(--ax-cubic-c)),
+    vline to var(--ax-cubic-r),
+    curve by var(--ax-cubic-a) calc(-1 * var(--ax-cubic-e)) with 0 calc(-1 * var(--ax-cubic-b)) / 0 calc(-1 * var(--ax-cubic-d)),
+    curve by var(--ax-cubic-e) calc(-1 * var(--ax-cubic-a)) with var(--ax-cubic-a) calc(-1 * var(--ax-cubic-a)) / var(--ax-cubic-c) calc(-1 * var(--ax-cubic-a)),
+    close;
+  --ax-surface-cubic: shape(from var(--ax-cubic-r) 0, var(--ax-surface-curve));
+}
+
+:is(.ax-product-header, #alvenx-header) {
+  --ax-cubic-r: 30.4px;
+  --ax-cubic-unit-a: .24;
+  --ax-cubic-unit-b: .04;
+  --ax-cubic-unit-c: .72;
+  --ax-cubic-unit-d: .52;
+  --ax-cubic-unit-e: .76;
+}
+
+@supports (clip-path: shape(evenodd from 0 0, hline to 100%, close)) and
+    ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  @media (forced-colors: none) {
+    :is(.ax-product-header, #alvenx-header) {
+      border-color: transparent;
+      background-color: transparent;
+      box-shadow: 0 24px 72px rgb(71 105 148 / 12%);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :is(.ax-product-header, #alvenx-header)::before,
+    :is(.ax-product-header, #alvenx-header)::after {
+      position: absolute;
+      z-index: -1;
+      inset: -1px;
+      pointer-events: none;
+      content: "";
+    }
+
+    :is(.ax-product-header, #alvenx-header)::before {
+      background-color: var(--ax-product-header-fill, rgb(255 255 255 / 26%));
+      box-shadow: inset 0 1.75px 2.5px rgb(255 255 255 / 14%),
+        inset 0 -1.5px 3px rgb(79 70 229 / 7.5%);
+      -webkit-backdrop-filter: blur(18px) saturate(148%);
+      backdrop-filter: blur(18px) saturate(148%);
+      clip-path: var(--ax-surface-cubic);
+    }
+
+    :is(.ax-product-header, #alvenx-header)::after {
+      /* The inner copy has the same profile, inset one CSS pixel along the straight sides. */
+      --ax-rim-r: calc(var(--ax-cubic-r) - 1px);
+      --ax-rim-a: calc(var(--ax-cubic-unit-a) * var(--ax-rim-r));
+      --ax-rim-b: calc(var(--ax-cubic-unit-b) * var(--ax-rim-r));
+      --ax-rim-c: calc(var(--ax-cubic-unit-c) * var(--ax-rim-r));
+      --ax-rim-d: calc(var(--ax-cubic-unit-d) * var(--ax-rim-r));
+      --ax-rim-e: calc(var(--ax-cubic-unit-e) * var(--ax-rim-r));
+      background: linear-gradient(
+        rgb(255 255 255 / 62.5%), transparent 26%,
+        transparent 74%, rgb(79 70 229 / 18%)
+      ), rgb(255 255 255 / 68%);
+      clip-path: shape(evenodd from var(--ax-cubic-r) 0, var(--ax-surface-curve),
+        move to var(--ax-cubic-r) 1px,
+        hline to calc(100% - var(--ax-cubic-r)),
+        curve by var(--ax-rim-e) var(--ax-rim-a) with var(--ax-rim-b) 0 / var(--ax-rim-d) 0,
+        curve by var(--ax-rim-a) var(--ax-rim-e) with var(--ax-rim-a) var(--ax-rim-a) / var(--ax-rim-a) var(--ax-rim-c),
+        vline to calc(100% - var(--ax-cubic-r)),
+        curve by calc(-1 * var(--ax-rim-a)) var(--ax-rim-e) with 0 var(--ax-rim-b) / 0 var(--ax-rim-d),
+        curve by calc(-1 * var(--ax-rim-e)) var(--ax-rim-a) with calc(-1 * var(--ax-rim-a)) var(--ax-rim-a) / calc(-1 * var(--ax-rim-c)) var(--ax-rim-a),
+        hline to var(--ax-cubic-r),
+        curve by calc(-1 * var(--ax-rim-e)) calc(-1 * var(--ax-rim-a)) with calc(-1 * var(--ax-rim-b)) 0 / calc(-1 * var(--ax-rim-d)) 0,
+        curve by calc(-1 * var(--ax-rim-a)) calc(-1 * var(--ax-rim-e)) with calc(-1 * var(--ax-rim-a)) calc(-1 * var(--ax-rim-a)) / calc(-1 * var(--ax-rim-a)) calc(-1 * var(--ax-rim-c)),
+        vline to var(--ax-cubic-r),
+        curve by var(--ax-rim-a) calc(-1 * var(--ax-rim-e)) with 0 calc(-1 * var(--ax-rim-b)) / 0 calc(-1 * var(--ax-rim-d)),
+        curve by var(--ax-rim-e) calc(-1 * var(--ax-rim-a)) with var(--ax-rim-a) calc(-1 * var(--ax-rim-a)) / var(--ax-rim-c) calc(-1 * var(--ax-rim-a)),
+        close
+      );
+    }
+  }
+
+  @media (forced-colors: none) and (prefers-contrast: more) {
+    :is(.ax-product-header, #alvenx-header)::before { background-color: rgb(248 251 255 / 78%); }
+    :is(.ax-product-header, #alvenx-header)::after { background: rgb(15 23 42 / 42%); }
+  }
+}
+/* END AlvenX cubic surface contours */
