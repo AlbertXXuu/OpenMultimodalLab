@@ -19,11 +19,12 @@ Engineering case: [English](docs/case-studies/multimodal-measurement.md) ·
 Website: [English](https://alvenx.com/notes/engineering/multimodal-measurement) ·
 [简体中文](https://alvenx.com/notes/engineering/multimodal-measurement-zh)
 
-> Version status: current software is the `v1.1.2` maintenance patch. The research and evidence
-> baseline remains the immutable `v1.0.0` public release. This patch aligns the packaged Studio
-> header with the canonical cross-product geometry and clarifies measurement and future-runtime
-> boundaries; it does not add benchmark evidence or change published results. See the
-> [maintenance policy](docs/MAINTENANCE.md) and [portfolio evidence](PORTFOLIO.md).
+> The [v1.1.2 release](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.1.2)
+> provides the published wheel and sdist. Use the [Studio source instructions](docs/alvenx-studio.md)
+> for the header contour added after that release. The [v1.0.0 release](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.0.0)
+> preserves the frozen research and evidence. The [browser workbench](https://alvenx.com/demos/openmultimodallab/run/)
+> runs separately from the local Python package. See the [maintenance policy](docs/MAINTENANCE.md)
+> and [portfolio evidence](PORTFOLIO.md).
 
 A local-first, reproducible benchmark toolkit for answering a practical
 question: **which vision-language model works best for this task and this
@@ -202,9 +203,11 @@ prompt configuration into a response with live runtime evidence; **Reports**
 opens preserved JSONL records read-only, and **Method** explains the v1
 measurement boundary. Formal benchmark evidence remains separate.
 
-Run it inside an existing Python 3.11/3.12 model environment; the `studio` extra
-installs the interface, not the selected model backend or a CUDA-enabled
-PyTorch build.
+Start from the [Studio source checkout](docs/alvenx-studio.md#install-on-windows)
+to use the header contour on current source. Run the following commands from
+that checkout inside an existing Python 3.11/3.12 model environment. The `studio`
+extra installs the interface. Install the model backend and CUDA-enabled
+PyTorch build separately for local inference.
 
 ```powershell
 .\.venv-ml\Scripts\python.exe -m pip install --upgrade "pip>=26.2"
