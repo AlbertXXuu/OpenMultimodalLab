@@ -19,6 +19,7 @@
 网站阅读版：[English](https://alvenx.com/notes/engineering/multimodal-measurement) ·
 [简体中文](https://alvenx.com/notes/engineering/multimodal-measurement-zh)
 
+> 当前软件是 `v1.1.2` 维护修补版。
 > [v1.1.2 发行版](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.1.2)
 > 提供公开的 wheel 和源码发行包。要使用发行后加入的 Studio 页眉轮廓，请按
 > [Studio 源码说明](docs/alvenx-studio.md)安装。[v1.0.0 正式版](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.0.0)

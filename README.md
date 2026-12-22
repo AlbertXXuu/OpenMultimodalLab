@@ -19,7 +19,8 @@ Engineering case: [English](docs/case-studies/multimodal-measurement.md) ·
 Website: [English](https://alvenx.com/notes/engineering/multimodal-measurement) ·
 [简体中文](https://alvenx.com/notes/engineering/multimodal-measurement-zh)
 
-> The [v1.1.2 release](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.1.2)
+> The current software is the `v1.1.2` maintenance patch. The
+> [v1.1.2 release](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.1.2)
 > provides the published wheel and sdist. Use the [Studio source instructions](docs/alvenx-studio.md)
 > for the header contour added after that release. The [v1.0.0 release](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.0.0)
 > preserves the frozen research and evidence. The [browser workbench](https://alvenx.com/demos/openmultimodallab/run/)
