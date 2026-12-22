@@ -1,15 +1,28 @@
 # OpenMultimodalLab local interface
 
-The optional OpenMultimodalLab interface uses a Run
-workflow makes four boundaries explicit: select one source, pin one local
+The optional OpenMultimodalLab interface uses a Run workflow that makes four
+steps explicit: select one source, pin one local
 model, define the prompt and generation limits, then inspect the response next
 to its runtime evidence. The existing `oml run` and `oml report` commands
 remain the reproducible benchmark interface and source of durable evidence.
 
 ## Install on Windows
 
+The [v1.1.2 wheel and sdist](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.1.2)
+include the released Studio and its original rounded header. For the shared
+header contour, install from source at the verified merge that introduced it.
+Use a fresh checkout if you already work from the `v1.1.2` tag.
+
+```powershell
+git clone https://github.com/AlbertXXuu/OpenMultimodalLab.git OpenMultimodalLab-Studio
+cd OpenMultimodalLab-Studio
+git checkout --detach 61a79b4d5457a6c7f7aa89459b3671234cca8ac0
+```
+
 Use the Python 3.11 or 3.12 model environment documented for the selected
-backend. If that environment already works, add only the Studio extra:
+backend. Run the installation from the source checkout. The examples assume
+the environment is at `.venv-ml`; use its actual path if it lives elsewhere.
+If that environment already works, add the Studio extra:
 
 ```powershell
 .\.venv-ml\Scripts\python.exe -m pip install --upgrade "pip>=26.2"

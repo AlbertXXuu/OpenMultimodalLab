@@ -19,10 +19,13 @@
 网站阅读版：[English](https://alvenx.com/notes/engineering/multimodal-measurement) ·
 [简体中文](https://alvenx.com/notes/engineering/multimodal-measurement-zh)
 
-> 版本状态：当前软件是 `v1.1.2` 维护修补版。研究与证据基线仍是不可变的 `v1.0.0`
-> 公开正式版。本次修补让打包后的 Studio Header 回到跨产品统一几何，并澄清测量与
-> 未来运行时边界；它不新增基准证据，也不改变已发布结果。详见
-> [维护政策](docs/MAINTENANCE.md)与[作品证据页](PORTFOLIO.md)。
+> 当前软件是 `v1.1.2` 维护修补版。
+> [v1.1.2 发行版](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.1.2)
+> 提供公开的 wheel 和源码发行包。要使用发行后加入的 Studio 页眉轮廓，请按
+> [Studio 源码说明](docs/alvenx-studio.md)安装。[v1.0.0 正式版](https://github.com/AlbertXXuu/OpenMultimodalLab/releases/tag/v1.0.0)
+> 保存冻结研究及证据。[浏览器工作台](https://alvenx.com/demos/openmultimodallab/run/)
+> 可直接打开，无需安装 Python 包。另见[维护政策](docs/MAINTENANCE.md)与
+> [作品证据页](PORTFOLIO.md)。
 
 一个本地优先、强调可复现证据的多模态模型评测工具。它要回答的不是“哪个
 模型最热门”，而是：**在这组任务和这台硬件上，哪个视觉语言模型更合适，
@@ -167,8 +170,9 @@ OpenMultimodalLab 提供不改变可复现 CLI 流程的可选本地界面。它
 单输入 Workspace，把模型、媒体、Prompt、回答和实时指标集中在一个功能区；
 Reports 和项目介绍后置，同时严格区分试玩结果与正式评测证据。
 
-请在已经配置好真实模型的 Python 3.11/3.12 环境中运行；`studio` extra 只安装
-界面，不会替你安装所选模型后端或支持 CUDA 的 PyTorch。
+要使用当前源码的页眉轮廓，请先按[本地界面说明](docs/alvenx-studio.md#install-on-windows)
+检出 Studio 源码，再从该目录使用已配置模型的 Python 3.11/3.12 环境运行下列命令。
+`studio` extra 安装本地界面。运行推理前需另外配置模型后端和支持 CUDA 的 PyTorch。
 
 ```powershell
 .\.venv-ml\Scripts\python.exe -m pip install --upgrade "pip>=26.2"
