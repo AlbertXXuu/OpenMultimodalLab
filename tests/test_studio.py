@@ -574,6 +574,12 @@ class StudioRuntimeTests(unittest.TestCase):
         )
         self.assertIn("AlvenX AX monogram", monogram)
         self.assertNotIn("AlvenX.com", monogram)
+        self.assertNotIn("<rect", monogram)
+        self.assertIn("prefers-color-scheme: dark", monogram)
+        self.assertIn(
+            f'<link rel="icon" type="image/svg+xml" href="/favicon.ico?v={ALVENX_MONOGRAM_SHA256[:8]}">',
+            STUDIO_HEADER_HEAD,
+        )
 
     def test_media_guidance_documents_bounded_aspect_safe_inputs(self) -> None:
         self.assertIn("25 MiB", IMAGE_UPLOAD_GUIDANCE_HTML)
