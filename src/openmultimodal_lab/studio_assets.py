@@ -23,8 +23,9 @@ INSTRUMENT_SANS_SHA256 = (
 ALVENX_WORDMARK_SHA256 = (
     "6cc422fb2ed289bee723f1c6e6d19baec63c18d988616eb5b90d8332a30b7b1e"
 )
+# Exact copy of the AlvenX application icon from foundation/brand/production/favicon.svg.
 ALVENX_MONOGRAM_SHA256 = (
-    "45367ec933c2ed8565cdf9e683fd4b856057d375435b46c62acb4fbb2cbeef16"
+    "077a6bb9f5519cfa08aa4b48a783533d9d512b2470f7c897843ad1691a93342a"
 )
 
 
@@ -461,4 +462,7 @@ _studio_layout, _studio_header_paint = _studio_theme().split(
     "/* BEGIN Studio native header paint */", 1
 )
 STUDIO_CSS = _INSTRUMENT_SANS_FONT_FACE + _studio_layout
-STUDIO_HEADER_HEAD = f"<style>{_studio_header_paint}</style>"
+STUDIO_HEADER_HEAD = (
+    '<link rel="icon" type="image/svg+xml" href="/favicon.ico?v=077a6bb9">'
+    f"<style>{_studio_header_paint}</style>"
+)
