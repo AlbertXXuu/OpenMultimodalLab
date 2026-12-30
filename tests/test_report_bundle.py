@@ -12,6 +12,7 @@ import unittest
 import xml.etree.ElementTree as ElementTree
 from pathlib import Path
 
+from openmultimodal_lab.metrics import numeric_tolerance_score
 from openmultimodal_lab.report_bundle import (
     BUNDLE_FILENAMES,
     build_report_bundle,
@@ -175,6 +176,24 @@ class ReportBundleTests(unittest.TestCase):
             project_root=PROJECT_ROOT,
         )
         self.assertEqual(manifest["status"], "verified-formal-sources")
+
+    def test_final_numeric_answers_replay_with_original_scores_and_details(self) -> None:
+        for path in FINAL_RESULTS:
+            count = 0
+            for line in path.read_text(encoding="utf-8").splitlines():
+                row = json.loads(line)
+                if row["metric_name"] != "numeric_tolerance":
+                    continue
+                count += 1
+                with self.subTest(file=path.name, task=row["task_id"], run=row["repetition"]):
+                    details = row["metric_details"]
+                    result = numeric_tolerance_score(
+                        row["response_text"], details["target"], details["absolute_tolerance"]
+                    )
+                    self.assertEqual(result.score, row["score"])
+                    self.assertEqual(list(result.matched), row["matched_keywords"])
+                    self.assertEqual(json.loads(json.dumps(result.details, allow_nan=False)), details)
+            self.assertEqual(count, 72, path.name)
 
     def test_final_102_task_bundle_is_complete_and_byte_exact(self) -> None:
         sources = load_comparable_sources(

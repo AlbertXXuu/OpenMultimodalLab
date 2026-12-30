@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 
 from openmultimodal_lab.metrics import (
@@ -101,6 +102,51 @@ class DeterministicMetricTests(unittest.TestCase):
         result = numeric_tolerance_score("-20", -20.0, 0.0)
 
         self.assertEqual(result.score, 1.0)
+
+    def test_numeric_tolerance_reads_the_entire_number(self) -> None:
+        for text, value, fragment in (
+            (".5", 0.5, 5),
+            ("−3", -3, 3),
+            ("1e-3", 0.001, 3),
+            ("1e3", 1000, 1),
+            ("−.25E+2", -25, 2),
+            ("+1,234.50e−1", 123.45, 1),
+            ("Total: $8.37.", 8.37, 37),
+        ):
+            with self.subTest(text=text):
+                result = numeric_tolerance_score(text, value, 0)
+                self.assertEqual(result.score, 1.0)
+                self.assertEqual(result.details["candidates"], (value,))
+                self.assertEqual(numeric_tolerance_score(text, fragment, 0).score, 0.0)
+
+    def test_numeric_tolerance_rejects_broken_tokens_and_nonfinite_values(self) -> None:
+        for text in (
+            "1e--3", "3e+", "--3", "− 3", "1.2.3", "1,23", "1e-3kg", "abc1e-3",
+            "3.0.0 or 3", "3 or .5", "3-5", "NaN", "Infinity", "1e999", "9" * 400,
+        ):
+            with self.subTest(text=text[:40]):
+                result = numeric_tolerance_score(text, 3, 0)
+                self.assertEqual(result.score, 0.0)
+                json.dumps(result.details, allow_nan=False)
+        self.assertEqual(numeric_tolerance_score("1,23", 23, 0).score, 0.0)
+        self.assertEqual(numeric_tolerance_score("1e-999", 0, 0).score, 0.0)
+        extreme = numeric_tolerance_score("1e308", -1e308, 0)
+        self.assertEqual(extreme.score, 0.0)
+        json.dumps(extreme.details, allow_nan=False)
+
+    def test_numeric_task_dispatch_preserves_scoring_contract(self) -> None:
+        task = EvaluationTask(
+            id="signed-reading",
+            prompt="Read the value.",
+            expected_keywords=(),
+            schema_version="1.2",
+            scoring=ScoringConfig(type="numeric_tolerance", target=-3.0, absolute_tolerance=0),
+        )
+        result = score_response(task, "−3")
+        self.assertEqual(result.name, "numeric_tolerance")
+        self.assertEqual(result.score, 1.0)
+        self.assertEqual(result.details["absolute_error"], 0)
+        self.assertEqual(result.matched, ("-3.0",))
 
     def test_numeric_tolerance_rejects_value_outside_tolerance(self) -> None:
         result = numeric_tolerance_score("8.39", 8.37, 0.01)

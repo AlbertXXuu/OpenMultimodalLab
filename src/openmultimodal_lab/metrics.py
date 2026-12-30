@@ -81,8 +81,33 @@ def normalized_exact_match(
 
 
 _NUMERIC_TOKEN = re.compile(
-    r"(?<!\w)[-+]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?!\w)"
+    # Keep both operands of "135-120" as candidates, as in the frozen runs.
+    r"(?:(?<![\w.,+-])[+-]?|(?<=\d[+-]))"
+    r"(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)"
+    r"(?:[eE][+-]?\d+)?(?!\w|[.,]\d)"
+    # Never skip malformed digits and then score a suffix or another value.
+    r"|(?P<invalid>\d+)"
 )
+
+
+def _numeric_candidates(response: str) -> tuple[float, ...]:
+    candidates: list[float] = []
+    text = response.replace("−", "-")
+    for match in _NUMERIC_TOKEN.finditer(text):
+        if match.lastgroup == "invalid":
+            return ()
+        if not candidates and re.search(r"[+-]\s+$", text[:match.start()]):
+            return ()  # A separated sign must not turn a negative answer positive.
+        literal = match[0].replace(",", "")
+        value = float(literal)
+        if not math.isfinite(value):
+            return ()
+        if value == 0:
+            significand = literal.lower().partition("e")[0]
+            if any(d.isdecimal() and int(d) for d in significand):
+                return ()  # A nonzero literal underflowed to zero.
+        candidates.append(value)
+    return tuple(candidates)
 
 
 def numeric_tolerance_score(
@@ -92,13 +117,12 @@ def numeric_tolerance_score(
 ) -> EvaluationScore:
     """Compare one unambiguous numeric answer with an absolute tolerance."""
 
-    candidates = tuple(
-        float(match.group(0).replace(",", ""))
-        for match in _NUMERIC_TOKEN.finditer(response)
-    )
+    candidates = _numeric_candidates(response)
     absolute_error = (
         abs(candidates[0] - target) if len(candidates) == 1 else None
     )
+    if absolute_error is not None and not math.isfinite(absolute_error):
+        absolute_error = None
     is_match = len(candidates) == 1 and math.isclose(
         candidates[0],
         target,

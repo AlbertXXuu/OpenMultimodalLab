@@ -294,10 +294,21 @@ Attribute groups are matched inside local answer units, not against the whole
 response bag of words. This prevents “red square and blue circle” from
 incorrectly satisfying both “red circle” and “blue square”.
 
-The numeric scorer accepts signs, decimals, and comma-grouped numbers. A
-response with zero or multiple numeric candidates scores zero, which prevents
-an answer from passing by listing competing values. Manual review is allowed
-only when deterministic scoring is impossible.
+The numeric scorer requires one standalone finite number within the configured
+absolute tolerance. It accepts integers, decimal fractions including `.5`, and
+thousands groups of exactly three digits after the first one to three digits.
+An optional exponent uses `e` or `E` and an integer. Both the number and its
+exponent allow an attached `+`, `-`, or `−` (U+2212). For example, `−.5e-2`
+means `-0.005`. Surrounding prose, a currency symbol, and sentence punctuation
+are allowed. Zero or multiple candidates, malformed digit sequences, overflow,
+and nonzero values that underflow to zero score zero.
+
+For an exact replay of the pre-correction parser use commit
+`f82fc76b362ce75aa0fd1e0f0e7082dc6d44fabc`. The frozen v1.0.0 reports use
+their stored scores. Replaying the 72 numeric responses per model with the
+corrected parser preserves all 144 scores and their metric details.
+
+Manual review is allowed only when deterministic scoring is impossible.
 
 Model-as-judge scoring must never be mixed with deterministic scores without a
 separate label and judge configuration.
